@@ -114,9 +114,7 @@ app.post('/api/login', async (req, res) => {
 // 8. Route: GET /api/me
 app.get('/api/me', async (req, res) => {
   if (!req.session.userId) {
-    return res.status(401).json({
-      error: 'Not authenticated'
-    });
+    return res.json({ user: null });
   }
 
   try {
@@ -130,17 +128,14 @@ app.get('/api/me', async (req, res) => {
     });
 
     if (!user) {
-      return res.status(401).json({
-        error: 'User not found'
-      });
+      return res.json({ user: null });
     }
 
-    res.json(user);
+    res.json({ user });
 
   } catch (error) {
-    res.status(500).json({
-      error: 'Failed to get user'
-    });
+    console.error('Error checking session:', error);
+    res.status(500).json({ error: 'Server error' });
   }
 });
 

@@ -40,6 +40,7 @@ function LoginForm({ onLoggedIn }) {
           onChange={(e) => setPassword(e.target.value)}
         />
       </label>
+            <button type="submit">Log in</button>
 
       <button>Log in</button>
 

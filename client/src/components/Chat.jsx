@@ -76,6 +76,7 @@ function Chat({ documentId }) {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Ask a question about your document..."
+          aria-label="Your question"
           disabled={!documentId || loading}
         />
 
@@ -83,6 +84,14 @@ function Chat({ documentId }) {
           {loading ? 'Thinking...' : 'Send'}
         </button>
       </form>
+
+      <p>
+        Answers are AI-generated from the file you uploaded and may be
+        inaccurate — always check against the original. This is a student
+        course project; your uploaded text is sent to Google's Gemini API,
+        so don't upload sensitive or copyrighted material you don't have
+        the right to use.
+      </p>
     </div>
   );
 }

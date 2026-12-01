@@ -1,10 +1,40 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 function Chat({ documentId }) {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  // Load previous conversation whenever the selected document changes
+  useEffect(() => {
+    async function loadHistory() {
+      setMessages([]);
+
+      try {
+        const res = await fetch(
+          `/api/history?documentId=${documentId}`,
+          {
+            credentials: 'include'
+          }
+        );
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Could not load history.');
+        }
+
+        setMessages(data.messages);
+      } catch (error) {
+        console.error('History loading error:', error);
+      }
+    }
+
+    if (documentId) {
+      loadHistory();
+    }
+  }, [documentId]);
 
   async function handleSubmit(e) {
     e.preventDefault();

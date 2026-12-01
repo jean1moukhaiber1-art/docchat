@@ -9,10 +9,12 @@ import Chat from './components/Chat';
 function App() {
   const [user, setUser] = useState(null);
   const [documentId, setDocumentId] = useState(null);
+  const [documents, setDocuments] = useState([]);
+  const [registrationOpen, setRegistrationOpen] = useState(true);
   const [showRegister, setShowRegister] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
-  // Check whether the user already has an active session
+  // Check the user's session and restore uploaded documents
   useEffect(() => {
     async function checkUser() {
       try {
@@ -22,11 +24,28 @@ function App() {
 
         const data = await res.json();
 
+        // Restore registration status from the backend
+        setRegistrationOpen(data.registrationOpen);
+
         if (data.user) {
           setUser(data.user);
+
+          const docsRes = await fetch('/api/documents', {
+            credentials: 'include'
+          });
+
+          const docsData = await docsRes.json();
+
+          if (docsRes.ok && docsData.documents) {
+            setDocuments(docsData.documents);
+
+            if (docsData.documents.length > 0) {
+              setDocumentId(docsData.documents[0].id);
+            }
+          }
         }
       } catch (error) {
-        console.error('Could not check login session:', error);
+        console.error('Could not restore session:', error);
       } finally {
         setCheckingSession(false);
       }
@@ -35,7 +54,6 @@ function App() {
     checkUser();
   }, []);
 
-  // Log out the current user
   async function handleLogout() {
     try {
       const res = await fetch('/api/logout', {
@@ -49,6 +67,7 @@ function App() {
 
       setUser(null);
       setDocumentId(null);
+      setDocuments([]);
     } catch (error) {
       console.error(error);
       alert('Could not log out. Please try again.');
@@ -59,7 +78,6 @@ function App() {
     return <p>Checking your session...</p>;
   }
 
-  // Show login or registration when nobody is logged in
   if (!user) {
     return (
       <main>
@@ -69,7 +87,11 @@ function App() {
         {showRegister ? (
           <>
             <h2>Create an account</h2>
-            <RegisterForm onLoggedIn={setUser} />
+
+            <RegisterForm
+              onLoggedIn={setUser}
+              disabled={!registrationOpen}
+            />
 
             <p>
               Already have an account?{' '}
@@ -95,7 +117,6 @@ function App() {
     );
   }
 
-  // Show the study assistant after login
   return (
     <main>
       <h1>Welcome to DocChat, {user.name}!</h1>
@@ -106,7 +127,32 @@ function App() {
 
       <hr />
 
-      <Uploader onUploaded={setDocumentId} />
+      <Uploader
+        onUploaded={(id) => {
+          setDocumentId(id);
+          setDocuments((previous) => [
+            { id, title: 'New document' },
+            ...previous
+          ]);
+        }}
+      />
+
+      {documents.length > 0 && (
+        <div>
+          <h3>Your uploaded documents</h3>
+
+          <select
+            value={documentId || ''}
+            onChange={(e) => setDocumentId(Number(e.target.value))}
+          >
+            {documents.map((doc) => (
+              <option key={doc.id} value={doc.id}>
+                {doc.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {documentId && (
         <>

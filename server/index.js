@@ -57,17 +57,20 @@ const app = express();
 // 4. Middleware
 app.use(express.json());
 
+// Trust Render's HTTPS proxy
+app.set('trust proxy', 1);
+
 app.use(session({
-  secret: 'docchat-secret-key',
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    secure: false,
+    secure: IS_PRODUCTION,
+    sameSite: 'lax',
     maxAge: 1000 * 60 * 60 * 24
   }
 }));
-
 // 5. Route: GET /api/health
 app.get('/api/health', (req, res) => {
   res.json({
